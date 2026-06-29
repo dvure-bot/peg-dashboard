@@ -26,7 +26,25 @@ COLUMN_ALIASES = {
     "calculated_multiple_partnership": ["Calculated Multiple - Partnership", "Calculated Multiple – Partnership"],
     "multiple_check":          ["Multiple Check"],
     "jpm_multiple":            ["JPM Multiple"],
+
+    # --- Fund-of-funds / portfolio-level fields ---
+    "period":                  ["Period", "Quarter", "As Of Date", "Reporting Period"],
+    "portfolio_name":          ["Portfolio", "Portfolio Name"],
+    "nav":                     ["NAV", "Net Asset Value", "Current Value"],
+    "commitment_amount":       ["Commitment", "Commitment Amount", "Total Commitment"],
+    "dry_powder":              ["Dry Powder", "Unfunded Commitment", "Remaining Commitment"],
+    "strategy":                ["Strategy"],  # buyout / venture / growth / real estate / debt
+    "geography":               ["Geography", "Region"],
+    "sector":                  ["Sector", "Industry"],
+    "entry_type":              ["Entry Type", "Investment Type"],  # primary / secondary / co-investment / direct
+    "relationship_status":     ["Relationship Status", "New/Existing Manager"],  # new vs existing GP relationship
+    "exit_status":             ["Exit Status", "Realized/Unrealized"],
 }
+
+# Strategies expected in the data - used for grouping/validation
+STRATEGIES = ["Buyout", "Venture", "Growth", "Real Estate", "Debt"]
+ENTRY_TYPES = ["Primary", "Secondary", "Co-Investment", "Direct"]
+
 
 # Columns we cannot proceed without
 REQUIRED = [
@@ -44,6 +62,9 @@ NUMERIC_COLUMNS = [
     "exposed_total_invested", "exposed_return_of_capital",
     "exposed_realized_gain_loss", "calculated_multiple_partnership",
     "multiple_check", "jpm_multiple",
+    "nav", "commitment_amount", "dry_powder",
 ]
+
+PERIOD_COLUMN = "period"  # used to distinguish quarters within the same file
 
 LOSS_THRESHOLD = 1.0  # JPM Multiple (or Investment Multiple fallback) below this = loss

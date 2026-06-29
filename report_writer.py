@@ -80,7 +80,46 @@ def to_email(subject: str, commentary: str, result, recipient: str = "",
     return {"subject": subject, "body": body}
 
 
-def to_report_section(heading: str, commentary: str, result) -> str:
+def assemble_full_report(df, call_llm) -> str:
+    """
+    Runs every section of the fund-of-funds summary/trend question through
+    its OWN metric function and its OWN narrow LLM call - never one giant
+    prompt over raw data. Each section's commentary is grounded only in
+    that section's computed numbers, which is what prevents hallucination
+    on a question this size.
+    """
+    import metrics_portfolio as mp
+
+    sections = [
+        ("Book Snapshot", mp.book_snapshot(df)),
+        ("Strategy Breakdown", mp.strategy_breakdown(df)),
+        ("Manager Concentration", mp.manager_concentration(df)),
+        ("Vintage Exposure", mp.vintage_exposure(df)),
+        ("Relationship & Entry Mix", mp.relationship_and_entry_mix(df)),
+        ("Geography & Sector", mp.geography_sector_exposure(df)),
+        ("Exit Performance by Strategy", mp.exit_performance_by_strategy(df)),
+        ("QoQ NAV Bridge", mp.qoq_nav_bridge(df)),
+        ("Year-over-Year Trend", mp.yoy_trend(df)),
+        ("Multi-Year NAV Direction", mp.multi_year_direction(df)),
+        ("Vintage Life-Stage Comparison", mp.vintage_life_stage_comparison(df)),
+        ("Manager Growth & Track Record Trend", mp.manager_growth_and_track_record_trend(df)),
+        ("Portfolio Concentration Trend", mp.concentration_creep(df)),
+        ("Vintage Value Trend", mp.vintage_value_trend(df)),
+        ("Strategy Mix Shift Over Time", mp.strategy_mix_shift(df)),
+        ("Strategy Performance Comparison", mp.strategy_performance_comparison(df)),
+    ]
+
+    report_parts = []
+    for heading, result in sections:
+        commentary = write_commentary(
+            result, question=f"Summarize: {heading}", call_llm=call_llm
+        )
+        report_parts.append(to_report_section(heading, commentary, result))
+
+    return "\n\n---\n\n".join(report_parts)
+
+
+
     """Returns a Markdown section ready to paste into a report or feed into
     the docx skill for a formatted Word deliverable."""
     payload = _to_jsonable(result)
